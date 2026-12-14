@@ -1,0 +1,259 @@
+
+/* Reset default browser styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Main page background */
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Main container */
+.container {
+    background: white;
+    width: 380px;
+    max-width: 90%;
+    padding: 35px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Headings */
+h1 {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+h2 {
+    color: #444;
+    margin: 20px 0;
+}
+
+/* Paragraphs */
+p {
+    color: #666;
+    margin: 15px 0;
+}
+
+/* Input fields */
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/* Button hover effect */
+.btn:hover {
+    background: #5365c5;
+}
+
+/* Links */
+a {
+    color: #667eea;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Form message */
+#message {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+
+/* CHAT PAGE DESIGN */
+
+#chatBox {
+    height: 350px;
+    overflow-y: auto;
+    background: #f1f5f9;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#chatBox p {
+    background: #dbeafe;
+    padding: 12px;
+    border-radius: 10px;
+    max-width: 75%;
+    overflow-wrap: anywhere;
+}
+
+#receiverId,
+#messageText {
+    margin-bottom: 10px;
+}
+
+#messageForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#messageStatus {
+    font-weight: bold;
+    margin-top: 10px;
+}
+/* SENT MESSAGES */
+#chatBox .sent-message {
+    align-self: flex-end;
+    background: #dcf8c6;
+    text-align: right;
+}
+
+/* RECEIVED MESSAGES */
+#chatBox .received-message {
+    align-self: flex-start;
+    background: white;
+    text-align: left;
+}
+/* MESSAGE TIMESTAMP */
+
+#chatBox small {
+    display: block;
+    font-size: 10px;
+    color: #666;
+    margin-top: 5px;
+}
+/* ===============================
+   CHATSPHERE MESSENGER LAYOUT
+================================ */
+
+.messenger {
+    display: flex;
+    flex-direction: row;
+    width: 95%;
+    max-width: 1200px;
+    height: 85vh;
+    min-height: 600px;
+    margin: auto;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* LEFT SIDEBAR */
+
+.sidebar {
+    width: 320px;
+    min-width: 280px;
+    background: #ffffff;
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.sidebar-header {
+    padding: 20px;
+    background: #667eea;
+    color: white;
+}
+
+.sidebar-header h2,
+.sidebar-header p {
+    color: white;
+}
+
+/* RIGHT CHAT AREA */
+
+.chat-area {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafc;
+}
+
+.chat-header {
+    padding: 18px 20px;
+    background: white;
+    border-bottom: 1px solid #ddd;
+}
+
+/* MESSAGES */
+
+#chatBox {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+}
+
+/* MESSAGE INPUT AT BOTTOM */
+
+#messageForm {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: white;
+    border-top: 1px solid #ddd;
+}
+
+#messageForm input[type="text"] {
+    flex: 1;
+    margin: 0;
+}
+
+#messageForm button {
+    padding: 12px 25px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 650px) {
+    .messenger {
+        width: 100%;
+        height: 100vh;
+        min-height: 0;
+        border-radius: 0;
+    }
+
+    .sidebar {
+        width: 35%;
+        min-width: 120px;
+    }
+}

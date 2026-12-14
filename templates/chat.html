@@ -1,0 +1,577 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatSphere Messenger - Chat</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f0f2f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .messenger {
+            display: flex;
+            max-width: 1200px;
+            height: 85vh;
+            min-height: 500px;
+            margin: 35px auto;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .sidebar {
+            width: 320px;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 22px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-header h2 {
+            margin: 0 0 8px;
+            color: #1877f2;
+        }
+
+        .sidebar-header p {
+            margin: 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+        #contactList {
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .contact {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .contact:hover,
+        .contact.active {
+            background: #eaf2ff;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 50%;
+            background: #1877f2;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            color: #222;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .chat-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            color: #222;
+        }
+
+        #chatBox {
+            flex: 1;
+            padding: 22px;
+            overflow-y: auto;
+            background: #f8f9fb;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sent-message,
+        .received-message {
+            max-width: 70%;
+            padding: 11px 15px;
+            border-radius: 15px;
+            margin: 0;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        .sent-message {
+            align-self: flex-end;
+            background: #1877f2;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .received-message {
+            align-self: flex-start;
+            background: #e4e6eb;
+            color: #222;
+            border-bottom-left-radius: 4px;
+        }
+
+        #chatBox small {
+            display: block;
+            margin-top: 5px;
+            font-size: 10px;
+            opacity: 0.8;
+            text-align: right;
+        }
+
+        .message-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+        }
+
+        #messageForm {
+            display: flex;
+            gap: 10px;
+        }
+
+        #messageText {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 16px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        #messageText:focus {
+            border-color: #1877f2;
+        }
+
+        #messageForm button {
+            background: #1877f2;
+            color: white;
+            border: none;
+            padding: 12px 23px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #messageForm button:hover {
+            background: #0866d6;
+        }
+
+        #messageStatus {
+            font-size: 13px;
+            margin: 8px 5px 0;
+        }
+
+        .back-link {
+            display: block;
+            padding: 12px 20px;
+            color: #1877f2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        #receiverId {
+            display: none;
+        }
+
+        @media (max-width: 650px) {
+            .messenger {
+                height: 90vh;
+                min-height: 0;
+                margin: 10px;
+            }
+
+            .sidebar {
+                width: 115px;
+            }
+
+            .sidebar-header {
+                padding: 12px 8px;
+            }
+
+            .sidebar-header h2 {
+                font-size: 17px;
+            }
+
+            .sidebar-header p {
+                font-size: 11px;
+            }
+
+            .contact {
+                flex-direction: column;
+                gap: 5px;
+                padding: 10px 3px;
+                text-align: center;
+                font-size: 12px;
+            }
+
+            .contact-name {
+                overflow-wrap: anywhere;
+            }
+
+            .chat-header {
+                padding: 14px 10px;
+            }
+
+            #chatBox {
+                padding: 12px 8px;
+            }
+
+            .sent-message,
+            .received-message {
+                max-width: 90%;
+            }
+
+            .message-footer {
+                padding: 10px;
+            }
+
+            #messageForm {
+                gap: 5px;
+            }
+
+            #messageForm button {
+                padding: 10px 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="messenger">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>ChatSphere Messenger</h2>
+            <p>Welcome, {{ full_name }}!</p>
+        </div>
+
+        <div style="padding: 10px;">
+    <input
+        type="text"
+        id="searchUsers"
+        placeholder="Search by name or email..."
+        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;"
+    >
+</div>
+
+<div id="contactList">
+    <p>Loading contacts...</p>
+</div>
+
+        <a href="/dashboard" class="back-link">← Dashboard</a>
+    </aside>
+
+    <main class="chat-area">
+
+        <div class="chat-header">
+            <div class="avatar" id="headerAvatar">M</div>
+            <h3 id="chatTitle">Select a contact</h3>
+        </div>
+
+        <div id="chatBox">
+            <p>Select a person to start chatting.</p>
+        </div>
+
+        <div class="message-footer">
+
+           <form id="messageForm">
+
+    <input
+        type="hidden"
+        id="receiverId"
+        value=""
+    >
+
+    <input
+        type="text"
+        id="messageText"
+        placeholder="Select a contact to start chatting..."
+        required
+        autocomplete="off"
+    >
+
+    <button type="submit">Send</button>
+
+</form>
+
+            <p id="messageStatus"></p>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    const currentUserId = {{ request.session.get("user_id") | tojson }};
+
+    async function loadUsers(search = "") {
+        const receiverSelect = document.getElementById("receiverId");
+        const contactList = document.getElementById("contactList");
+
+        try {
+            const response = await fetch(
+                `/users?search=${encodeURIComponent(search)}`
+);
+
+            if (!response.ok) {
+                contactList.textContent = "Unable to load contacts.";
+                return;
+            }
+
+            const users = await response.json();
+
+            receiverSelect.innerHTML =
+                '<option value="">Select a user</option>';
+
+            contactList.innerHTML = "";
+
+            if (users.length === 0) {
+                contactList.textContent = "No contacts available.";
+                return;
+            }
+
+            users.forEach(user => {
+                const option = document.createElement("option");
+                option.value = user.user_id;
+                option.textContent = user.full_name;
+                receiverSelect.appendChild(option);
+
+                if (user.status !== "accepted") {
+    const userCard = document.createElement("div");
+    userCard.className = "contact";
+
+    const userInfo = document.createElement("div");
+
+    const name = document.createElement("strong");
+    name.textContent = user.full_name;
+
+    const email = document.createElement("p");
+    email.textContent = user.email;
+
+    userInfo.appendChild(name);
+    userInfo.appendChild(email);
+
+    const actionButton = document.createElement("button");
+    actionButton.type = "button";
+
+    if (
+        user.status === "pending" &&
+        user.request_direction === "sent"
+    ) {
+        actionButton.textContent = "Request Sent";
+        actionButton.disabled = true;
+
+    } else if (
+        user.status === "pending" &&
+        user.request_direction === "received"
+    ) {
+        actionButton.textContent = "Accept Request";
+
+        actionButton.addEventListener("click", async function () {
+            const response = await fetch(
+                `/accept-request/${user.request_id}`,
+                { method: "POST" }
+            );
+
+            const data = await response.json();
+            alert(data.message || data.detail);
+
+            if (response.ok) {
+                loadUsers(document.getElementById("searchUsers").value);
+            }
+        });
+
+    } else {
+        actionButton.textContent = "Send Request";
+
+        actionButton.addEventListener("click", async function () {
+            const response = await fetch(
+                `/send-request/${user.user_id}`,
+                { method: "POST" }
+            );
+
+            const data = await response.json();
+            alert(data.message || data.detail);
+
+            if (response.ok) {
+                loadUsers(document.getElementById("searchUsers").value);
+            }
+        });
+    }
+
+    userCard.appendChild(userInfo);
+    userCard.appendChild(actionButton);
+    contactList.appendChild(userCard);
+
+    return;
+}
+
+                const contact = document.createElement("button");
+                contact.type = "button";
+                contact.className = "contact";
+
+                const avatar = document.createElement("div");
+                avatar.className = "avatar";
+                avatar.textContent = user.full_name.charAt(0).toUpperCase();
+
+                const name = document.createElement("span");
+                name.className = "contact-name";
+                name.textContent = user.full_name;
+
+                contact.appendChild(avatar);
+                contact.appendChild(name);
+
+                contact.addEventListener("click", async function () {
+    receiverSelect.value = user.user_id;
+
+    document.querySelectorAll(".contact").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    contact.classList.add("active");
+
+    document.getElementById("chatTitle").textContent =
+        user.full_name;
+
+    document.getElementById("headerAvatar").textContent =
+        user.full_name.charAt(0).toUpperCase();
+
+    await loadMessages();
+
+    document.getElementById("messageText").focus();
+});
+
+                contactList.appendChild(contact);
+            });
+
+        } catch (error) {
+            contactList.textContent = "Something went wrong.";
+        }
+    }
+
+    async function loadMessages() {
+        const receiverId = document.getElementById("receiverId").value;
+        const chatBox = document.getElementById("chatBox");
+
+        if (!receiverId) {
+            chatBox.innerHTML = "<p>Select a person to start chatting.</p>";
+            return;
+        }
+
+        try {
+            const response = await fetch(`/get-messages/${receiverId}`);
+
+            if (!response.ok) {
+                chatBox.textContent = "Unable to load messages.";
+                return;
+            }
+
+            const messages = await response.json();
+
+            chatBox.innerHTML = "";
+
+            if (messages.length === 0) {
+                chatBox.textContent = "No messages yet. Say hello!";
+                return;
+            }
+
+            messages.forEach(message => {
+                const messageElement = document.createElement("p");
+
+                const senderId = Number(message.sender_id);
+
+                if (senderId === Number(currentUserId)) {
+                    messageElement.className = "sent-message";
+                    messageElement.textContent = message.message_text;
+                } else {
+                    messageElement.className = "received-message";
+                    messageElement.textContent = message.message_text;
+                }
+
+                const timeElement = document.createElement("small");
+
+                const utcTime = message.created_at.replace(" ", "T") + "Z";
+                const messageDate = new Date(utcTime);
+
+                const deviceTimeZone =
+                    Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+                timeElement.textContent = messageDate.toLocaleString("en-IN", {
+                    timeZone: deviceTimeZone,
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true
+                });
+
+                messageElement.appendChild(timeElement);
+                chatBox.appendChild(messageElement);
+            });
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+        } catch (error) {
+            chatBox.textContent = "Something went wrong.";
+        }
+    }
+
+    document.getElementById("receiverId").addEventListener("change", loadMessages);
+
+    // Refresh messages every 3 seconds
+    setInterval(loadMessages, 3000);
+
+    loadUsers();
+
+document.getElementById("searchUsers").addEventListener("input", function () {
+    loadUsers(this.value);
+});
+</script>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>

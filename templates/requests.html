@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Requests</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #1877f2;
+        }
+
+        .links {
+            margin: 20px 0;
+        }
+
+        .links a {
+            text-decoration: none;
+            color: #1877f2;
+            margin-right: 18px;
+        }
+
+        .request {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px;
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+
+        .request p {
+            margin: 6px 0;
+            color: #65676b;
+        }
+
+        button {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 3px;
+        }
+
+        .accept {
+            background: #1877f2;
+            color: white;
+        }
+
+        .reject {
+            background: #e4e6eb;
+            color: #333;
+        }
+
+        #status {
+            margin-top: 15px;
+            color: #1877f2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Chat Requests</h2>
+
+    <h3>Welcome, {{ full_name }}!</h3>
+
+    <div class="links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/chat">Chats</a>
+    </div>
+
+    <hr>
+
+    <div id="status"></div>
+
+    <div id="requestsList">
+        Loading requests...
+    </div>
+
+</div>
+
+<script>
+async function loadRequests() {
+
+    const requestsList = document.getElementById("requestsList");
+
+    requestsList.textContent = "Loading requests...";
+
+    try {
+        const response = await fetch("/received-requests");
+
+        if (!response.ok) {
+            throw new Error("Unable to load requests.");
+        }
+
+        const requests = await response.json();
+
+        requestsList.replaceChildren();
+
+        if (requests.length === 0) {
+            requestsList.textContent = "You have no pending chat requests.";
+            return;
+        }
+
+        requests.forEach(item => {
+
+            const card = document.createElement("div");
+            card.className = "request";
+
+            const details = document.createElement("div");
+
+            const name = document.createElement("strong");
+            name.textContent = item.sender_name;
+
+            const email = document.createElement("p");
+            email.textContent = item.sender_email;
+
+            details.append(name, email);
+
+            const actions = document.createElement("div");
+
+            const acceptButton = document.createElement("button");
+            acceptButton.className = "accept";
+            acceptButton.textContent = "Accept";
+            acceptButton.onclick = () =>
+                handle
