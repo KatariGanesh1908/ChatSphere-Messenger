@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ChatSphere Messenger - Chat</title>
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/ai-assistant.css">
 
     <style>
         * {
@@ -571,7 +572,45 @@ document.getElementById("searchUsers").addEventListener("input", function () {
 });
 </script>
 
+<!-- AI Assistant Floating Button -->
+<button id="aiAssistantButton" type="button" title="Chat with AI">
+    ✨
+</button>
+
+<!-- AI Assistant Chat Window -->
+<div id="aiAssistantWindow">
+
+    <div class="ai-header">
+        <h3>✨ ChatSphere AI</h3>
+        <button id="aiCloseButton" type="button">&times;</button>
+    </div>
+
+    <div class="ai-toolbar">
+        <button id="aiNewChat" type="button">+ New Chat</button>
+    </div>
+
+    <div id="aiMessages">
+        <div class="ai-message ai-bot-message">
+            Hello! 👋 I'm your AI assistant. Ask me anything!
+        </div>
+    </div>
+
+    <form id="aiInputForm" class="ai-input-area">
+        <input
+            type="text"
+            id="aiMessageInput"
+            placeholder="Ask me anything..."
+            autocomplete="off"
+            required
+        >
+
+        <button id="aiSendButton" type="submit">Send</button>
+    </form>
+
+</div>
+
 <script src="/static/script.js"></script>
+<script src="/static/ai-assistant.js"></script>
 
 </body>
 </html>

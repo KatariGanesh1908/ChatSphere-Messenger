@@ -1,6 +1,6 @@
 
 
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, Text
 from sqlalchemy.sql import func
 from database import Base
 
@@ -60,3 +60,43 @@ class ChatRequest(Base):
         DateTime(timezone=True),
         server_default=func.now()
     )
+
+class AIConversation(Base):
+    __tablename__ = "ai_conversations"
+
+    conversation_id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.user_id"),
+        nullable=False
+    )
+
+    title = Column(String(200), default="New AI Chat")
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )
+
+
+class AIMessage(Base):
+    __tablename__ = "ai_messages"
+
+    message_id = Column(Integer, primary_key=True, index=True)
+
+    conversation_id = Column(
+        Integer,
+        ForeignKey("ai_conversations.conversation_id"),
+        nullable=False
+    )
+
+    role = Column(String(20), nullable=False)
+
+    content = Column(Text, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )
+

@@ -22,9 +22,24 @@ SessionLocal = sessionmaker(
 Base = declarative_base()
 
 # Database connection function
+
 def get_db():
     db = SessionLocal()
+
     try:
         yield db
+
+    except SQLAlchemyError as error:
+        logger.exception(
+            "DATABASE ERROR | "
+            "Error Type: %s | "
+            "Error Details: %s",
+            type(error).__name__,
+            str(error)
+        )
+
+        db.rollback()
+        raise
+
     finally:
         db.close()

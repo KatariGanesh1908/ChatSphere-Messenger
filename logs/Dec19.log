@@ -1,0 +1,143 @@
+2026-12-19 08:47:02 PM - INFO - ChatSphere logging system initialized
+2026-12-19 08:47:02 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 09:15:15 PM - INFO - ChatSphere logging system initialized
+2026-12-19 09:15:16 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 09:17:02 PM - INFO - Login attempt received for email: katariganesh1927@gmail.com
+2026-12-19 09:17:03 PM - INFO - User login successful: katariganesh1927@gmail.com
+2026-12-19 09:17:13 PM - INFO - Message request received | Sender ID: 2 | Receiver ID: 3
+2026-12-19 09:17:13 PM - INFO - Message sent successfully | Message ID: 14 | Sender: 2 | Receiver: 3
+2026-12-19 10:30:31 PM - INFO - ChatSphere logging system initialized
+2026-12-19 10:30:31 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 10:31:51 PM - INFO - ChatSphere logging system initialized
+2026-12-19 10:31:53 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 10:32:08 PM - INFO - ChatSphere logging system initialized
+2026-12-19 10:32:09 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 10:39:35 PM - INFO - ChatSphere logging system initialized
+2026-12-19 10:39:36 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 10:41:14 PM - INFO - Login attempt received for email: katariganesh1927@gmail.com
+2026-12-19 10:41:15 PM - INFO - User login successful: katariganesh1927@gmail.com
+2026-12-19 10:41:25 PM - INFO - AI request received | User ID: 2
+2026-12-19 10:41:25 PM - INFO - AI conversation created | User ID: 2 | Conversation ID: 6
+2026-12-19 10:41:27 PM - INFO - Tavily search completed | User ID: 2 | Results: 5
+2026-12-19 10:41:30 PM - INFO - Groq AI response generated successfully | User ID: 2
+2026-12-19 10:41:30 PM - INFO - AI response saved successfully | User ID: 2 | Conversation ID: 6 | Model: Groq + Tavily
+2026-12-19 10:47:44 PM - INFO - ChatSphere logging system initialized
+2026-12-19 10:47:45 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 10:48:11 PM - INFO - AI request received | User ID: 2
+2026-12-19 10:48:11 PM - INFO - AI conversation created | User ID: 2 | Conversation ID: 7
+2026-12-19 10:48:14 PM - INFO - Tavily search completed | User ID: 2 | Results: 5
+2026-12-19 10:48:15 PM - INFO - Groq AI response generated successfully | User ID: 2
+2026-12-19 10:48:15 PM - INFO - AI response saved successfully | User ID: 2 | Conversation ID: 7 | Model: Groq + Tavily
+2026-12-19 10:50:49 PM - INFO - ChatSphere logging system initialized
+2026-12-19 10:50:49 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 10:51:57 PM - INFO - ChatSphere logging system initialized
+2026-12-19 10:51:58 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 10:52:23 PM - INFO - Login attempt received for email: katariganesh1927@gmail.com
+2026-12-19 10:52:24 PM - INFO - User login successful: katariganesh1927@gmail.com
+2026-12-19 10:53:17 PM - INFO - AI request received | User ID: 2
+2026-12-19 10:53:17 PM - INFO - AI conversation created | User ID: 2 | Conversation ID: 8
+2026-12-19 10:53:19 PM - INFO - Tavily search completed | User ID: 2 | Results: 5
+2026-12-19 10:53:19 PM - ERROR - Groq AI failed; switching to Ollama | User ID: 2
+Traceback (most recent call last):
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\main.py", line 1012, in ai_chat
+    raise Exception("Testing Ollama fallback")
+Exception: Testing Ollama fallback
+2026-12-19 10:55:21 PM - ERROR - Ollama backup failed | User ID: 2
+Traceback (most recent call last):
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\main.py", line 1012, in ai_chat
+    response = groq_client.chat.completions.create(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: Testing Ollama fallback
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\urllib3\connectionpool.py", line 540, in _make_request
+    response = conn.getresponse()
+               ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\urllib3\connection.py", line 664, in getresponse
+    httplib_response = super().getresponse()
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\http\client.py", line 1395, in getresponse
+    response.begin()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\http\client.py", line 325, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\http\client.py", line 286, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\socket.py", line 706, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\requests\adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\urllib3\connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\urllib3\util\retry.py", line 519, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\urllib3\util\util.py", line 39, in reraise
+    raise value
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\urllib3\connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\urllib3\connectionpool.py", line 542, in _make_request
+    self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\urllib3\connectionpool.py", line 373, in _raise_timeout
+    raise ReadTimeoutError(
+urllib3.exceptions.ReadTimeoutError: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=120)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\main.py", line 1032, in ai_chat
+    "http://localhost:11434/api/chat",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\requests\api.py", line 134, in post
+    return request("post", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\requests\api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\requests\sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\requests\sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\venv\Lib\site-packages\requests\adapters.py", line 742, in send
+    raise ReadTimeout(e, request=request)
+requests.exceptions.ReadTimeout: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=120)
+2026-12-19 10:58:16 PM - INFO - ChatSphere logging system initialized
+2026-12-19 10:58:17 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 10:58:38 PM - INFO - AI request received | User ID: 2
+2026-12-19 10:58:38 PM - INFO - AI conversation created | User ID: 2 | Conversation ID: 9
+2026-12-19 10:58:41 PM - INFO - Tavily search completed | User ID: 2 | Results: 5
+2026-12-19 10:58:41 PM - ERROR - Groq AI failed; switching to Ollama | User ID: 2
+Traceback (most recent call last):
+  File "C:\Users\katar\OneDrive\Documents\messenger_app\main.py", line 1012, in ai_chat
+    raise Exception("Testing Ollama fallback")
+Exception: Testing Ollama fallback
+2026-12-19 11:00:07 PM - INFO - Ollama backup generated AI response | User ID: 2
+2026-12-19 11:00:07 PM - INFO - AI response saved successfully | User ID: 2 | Conversation ID: 9 | Model: Ollama Backup + Tavily
+2026-12-19 11:11:47 PM - INFO - ChatSphere logging system initialized
+2026-12-19 11:11:48 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 11:12:49 PM - INFO - AI request received | User ID: 2
+2026-12-19 11:12:49 PM - INFO - AI conversation created | User ID: 2 | Conversation ID: 10
+2026-12-19 11:12:51 PM - INFO - Tavily search completed | User ID: 2 | Results: 5
+2026-12-19 11:12:53 PM - INFO - Groq AI response generated successfully | User ID: 2
+2026-12-19 11:12:53 PM - INFO - AI response saved successfully | User ID: 2 | Conversation ID: 10 | Model: Groq + Tavily
+2026-12-19 11:16:11 PM - INFO - ChatSphere logging system initialized
+2026-12-19 11:16:12 PM - INFO - ChatSphere Messenger backend started successfully
+2026-12-19 11:17:04 PM - INFO - AI request received | User ID: 2
+2026-12-19 11:17:04 PM - INFO - AI conversation created | User ID: 2 | Conversation ID: 11
+2026-12-19 11:17:07 PM - INFO - Tavily search completed | User ID: 2 | Results: 5
+2026-12-19 11:17:09 PM - INFO - Groq AI response generated successfully | User ID: 2
+2026-12-19 11:17:09 PM - INFO - AI response saved successfully | User ID: 2 | Conversation ID: 11 | Model: Groq + Tavily
