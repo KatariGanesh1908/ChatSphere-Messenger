@@ -1,12 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChatSphere Messenger - Chat</title>
+    <title>ChatSphere Messenger</title>
+
     <link rel="stylesheet" href="/static/style.css">
-    <link rel="stylesheet" href="/static/ai-assistant.css">
 
     <style>
         * {
@@ -15,265 +14,502 @@
 
         body {
             margin: 0;
-            background: #f0f2f5;
             font-family: Arial, sans-serif;
+            background: #f1f5f9;
         }
+
+        /* Main layout */
 
         .messenger {
             display: flex;
-            max-width: 1200px;
-            height: 85vh;
-            min-height: 500px;
-            margin: 35px auto;
-            background: white;
-            border-radius: 14px;
+            width: 100%;
+            height: 100vh;
             overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
         }
 
+        /* Sidebar */
+
         .sidebar {
-            width: 320px;
-            border-right: 1px solid #e5e7eb;
+            width: 360px;
+            min-width: 300px;
+            background: white;
+            border-right: 1px solid #ddd;
             display: flex;
             flex-direction: column;
         }
 
         .sidebar-header {
-            padding: 22px;
-            border-bottom: 1px solid #eee;
+            padding: 18px;
+            background: #2563eb;
+            color: white;
         }
 
         .sidebar-header h2 {
             margin: 0 0 8px;
-            color: #1877f2;
         }
 
         .sidebar-header p {
             margin: 0;
-            color: #777;
-            font-size: 14px;
         }
 
-        #contactList {
-            overflow-y: auto;
-            padding: 10px;
+        .search-area {
+            padding: 12px;
         }
 
-        .contact {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+        .search-area input {
             width: 100%;
-            padding: 13px;
-            border: none;
-            border-radius: 10px;
-            background: white;
-            text-align: left;
-            cursor: pointer;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
             font-size: 15px;
         }
 
-        .contact:hover,
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .section-heading {
+            padding: 12px 15px;
+            background: #f5f5f5;
+            font-weight: bold;
+            border-bottom: 1px solid #eee;
+        }
+
+        .contact,
+        .request-card {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .contact {
+            cursor: pointer;
+        }
+
+        .contact:hover {
+            background: #eff6ff;
+        }
+
         .contact.active {
-            background: #eaf2ff;
+            background: #dbeafe;
+        }
+
+        .contact-name {
+            font-weight: bold;
+        }
+
+        .contact-email {
+            color: #777;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .contact-status {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .contact button,
+        .request-card button {
+            margin: 8px 5px 0 0;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .contact button,
+        .accept-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .reject-button {
+            background: #dc3545;
+            color: white;
+        }
+
+        .back-link {
+            display: block;
+            padding: 14px;
+            text-decoration: none;
+            color: #2563eb;
+            border-top: 1px solid #ddd;
+        }
+
+        /* Chat area: hidden until a contact is opened */
+
+        .chat-area {
+            display: none;
+            flex: 1;
+            min-width: 0;
+            height: 100vh;
+            flex-direction: column;
+            background: #f1f5f9;
+        }
+
+        body.chat-open .sidebar {
+            display: none;
+        }
+
+        body.chat-open .chat-area {
+            display: flex;
+            width: 100%;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 18px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .back-button {
+            padding: 9px 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
         }
 
         .avatar {
             width: 42px;
             height: 42px;
-            min-width: 42px;
+            flex-shrink: 0;
             border-radius: 50%;
-            background: #1877f2;
+            background: #2563eb;
             color: white;
             display: flex;
-            align-items: center;
             justify-content: center;
-            font-weight: bold;
-            font-size: 17px;
-        }
-
-        .contact-name {
-            font-weight: 600;
-            color: #222;
-        }
-
-        .chat-area {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
-
-        .chat-header {
-            padding: 18px 22px;
-            border-bottom: 1px solid #eee;
-            display: flex;
             align-items: center;
-            gap: 12px;
+            font-weight: bold;
         }
 
         .chat-header h3 {
             margin: 0;
-            color: #222;
         }
 
         #chatBox {
             flex: 1;
-            padding: 22px;
+            min-height: 0;
             overflow-y: auto;
-            background: #f8f9fb;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+            padding: 20px;
         }
 
-        .sent-message,
-        .received-message {
+        .message {
             max-width: 70%;
-            padding: 11px 15px;
-            border-radius: 15px;
-            margin: 0;
+            padding: 11px 14px;
+            margin-bottom: 12px;
+            border-radius: 10px;
             overflow-wrap: anywhere;
-            line-height: 1.5;
         }
 
         .sent-message {
-            align-self: flex-end;
-            background: #1877f2;
-            color: white;
-            border-bottom-right-radius: 4px;
+            background: #dbeafe;
+            margin-left: auto;
         }
 
         .received-message {
-            align-self: flex-start;
-            background: #e4e6eb;
-            color: #222;
-            border-bottom-left-radius: 4px;
-        }
-
-        #chatBox small {
-            display: block;
-            margin-top: 5px;
-            font-size: 10px;
-            opacity: 0.8;
-            text-align: right;
+            background: white;
+            margin-right: auto;
         }
 
         .message-footer {
-            padding: 15px 20px;
-            border-top: 1px solid #eee;
+            font-size: 11px;
+            color: #777;
+            margin-top: 7px;
+            text-align: right;
+        }
+
+        .attachment-link {
+            display: block;
+            margin-top: 8px;
+            color: #2563eb;
+            overflow-wrap: anywhere;
+        }
+
+        /* Message composer */
+
+        .attachment-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: white;
+            border-top: 1px solid #ddd;
+        }
+
+        .attachment-controls button,
+        #messageForm button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        #filePreview {
+            padding: 4px 14px;
+            background: white;
+            font-size: 13px;
+        }
+
+        #messageStatus {
+            padding: 4px 14px;
+            background: white;
+            color: #666;
+            font-size: 12px;
         }
 
         #messageForm {
             display: flex;
+            align-items: center;
             gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-top: 1px solid #ddd;
         }
 
         #messageText {
             flex: 1;
             min-width: 0;
-            padding: 13px 16px;
-            border: 1px solid #ddd;
+            padding: 13px;
+            border: 1px solid #ccc;
             border-radius: 25px;
-            outline: none;
-            font-size: 14px;
+            font-size: 15px;
         }
 
-        #messageText:focus {
-            border-color: #1877f2;
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
-        #messageForm button {
-            background: #1877f2;
-            color: white;
+        .empty-message {
+            color: #666;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Floating AI button */
+
+        .ai-floating-button {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: 60px;
+            height: 60px;
             border: none;
-            padding: 12px 23px;
-            border-radius: 25px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: white;
+            font-size: 28px;
             cursor: pointer;
+            z-index: 1500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .ai-floating-button:hover {
+            background: #1d4ed8;
+        }
+
+        /* Full-screen AI window */
+
+        .ai-window {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #f1f5f9;
+            z-index: 2000;
+            flex-direction: column;
+        }
+
+        .ai-window.active {
+            display: flex;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: #2563eb;
+            color: white;
+        }
+
+        .ai-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .ai-back-button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 6px;
+            background: white;
+            color: #2563eb;
+            cursor: pointer;
+        }
+
+        .ai-avatar {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: white;
+            color: #2563eb;
             font-weight: bold;
         }
 
-        #messageForm button:hover {
-            background: #0866d6;
+        .ai-chat-box {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px;
         }
 
-        #messageStatus {
-            font-size: 13px;
-            margin: 8px 5px 0;
+        .ai-message {
+            max-width: 75%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
-        .back-link {
-            display: block;
+        .ai-user-message {
+            background: #dbeafe;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .ai-assistant-message {
+            background: white;
+            margin-right: auto;
+        }
+
+        .ai-form {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ddd;
+        }
+
+        .ai-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+        }
+
+        .ai-form button {
             padding: 12px 20px;
-            color: #1877f2;
-            text-decoration: none;
-            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
         }
 
-        #receiverId {
-            display: none;
-        }
+        /* Mobile */
 
-        @media (max-width: 650px) {
-            .messenger {
-                height: 90vh;
-                min-height: 0;
-                margin: 10px;
-            }
-
+        @media (max-width: 700px) {
             .sidebar {
-                width: 115px;
+                width: 100%;
+                min-width: 0;
             }
 
-            .sidebar-header {
-                padding: 12px 8px;
-            }
-
-            .sidebar-header h2 {
-                font-size: 17px;
-            }
-
-            .sidebar-header p {
-                font-size: 11px;
-            }
-
-            .contact {
-                flex-direction: column;
-                gap: 5px;
-                padding: 10px 3px;
-                text-align: center;
-                font-size: 12px;
-            }
-
-            .contact-name {
-                overflow-wrap: anywhere;
-            }
-
-            .chat-header {
-                padding: 14px 10px;
-            }
-
-            #chatBox {
-                padding: 12px 8px;
-            }
-
-            .sent-message,
-            .received-message {
+            .message,
+            .ai-message {
                 max-width: 90%;
             }
 
-            .message-footer {
-                padding: 10px;
-            }
-
             #messageForm {
-                gap: 5px;
+                flex-wrap: wrap;
             }
 
-            #messageForm button {
-                padding: 10px 13px;
+            .attachment-controls {
+                flex-wrap: wrap;
+            }
+
+            .ai-header h2 {
+                font-size: 16px;
             }
         }
+        .ai-assistant-message {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.ai-assistant-message h1,
+.ai-assistant-message h2,
+.ai-assistant-message h3 {
+    margin-top: 18px;
+    margin-bottom: 10px;
+}
+
+.ai-assistant-message p {
+    margin: 10px 0;
+}
+
+.ai-assistant-message ul,
+.ai-assistant-message ol {
+    padding-left: 25px;
+    margin: 10px 0;
+}
+
+.ai-assistant-message li {
+    margin-bottom: 6px;
+}
+
+.ai-assistant-message pre {
+    background: #1e1e1e;
+    color: #ffffff;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.ai-assistant-message code {
+    background: #eeeeee;
+    color: #c7254e;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+.ai-assistant-message pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+.ai-assistant-message table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0;
+}
+
+.ai-assistant-message th,
+.ai-assistant-message td {
+    border: 1px solid #cccccc;
+    padding: 8px;
+    text-align: left;
+}
+
+.ai-assistant-message a {
+    color: #2563eb;
+    text-decoration: underline;
+}
     </style>
 </head>
 
@@ -281,336 +517,963 @@
 
 <div class="messenger">
 
+    <!-- CONTACT SIDEBAR -->
+
     <aside class="sidebar">
+
         <div class="sidebar-header">
             <h2>ChatSphere Messenger</h2>
             <p>Welcome, {{ full_name }}!</p>
         </div>
 
-        <div style="padding: 10px;">
-    <input
-        type="text"
-        id="searchUsers"
-        placeholder="Search by name or email..."
-        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;"
-    >
-</div>
+        <div class="search-area">
+            <input
+                type="text"
+                id="searchUsers"
+                placeholder="Search by name or email..."
+            >
+        </div>
 
-<div id="contactList">
-    <p>Loading contacts...</p>
-</div>
+        <div class="sidebar-content">
 
-        <a href="/dashboard" class="back-link">← Dashboard</a>
+            <div class="section-heading">
+                Contacts and users
+            </div>
+
+            <div id="contactList">
+                <p class="empty-message">Loading contacts...</p>
+            </div>
+
+            <div class="section-heading">
+                Incoming chat requests
+            </div>
+
+            <div id="requestList">
+                <p class="empty-message">Loading requests...</p>
+            </div>
+
+        </div>
+
+        <a href="/dashboard" class="back-link">
+            ← Dashboard
+        </a>
+
     </aside>
+
+
+    <!-- CHAT SCREEN -->
 
     <main class="chat-area">
 
         <div class="chat-header">
+
+            <button
+                type="button"
+                id="backButton"
+                class="back-button"
+            >
+                ← Back
+            </button>
+
             <div class="avatar" id="headerAvatar">M</div>
+
             <h3 id="chatTitle">Select a contact</h3>
+
         </div>
 
         <div id="chatBox">
-            <p>Select a person to start chatting.</p>
+            <p class="empty-message">
+                Select an accepted contact to start chatting.
+            </p>
         </div>
 
-        <div class="message-footer">
+        <div id="messageStatus"></div>
 
-           <form id="messageForm">
+        <!-- FILE ATTACHMENT -->
 
-    <input
-        type="hidden"
-        id="receiverId"
-        value=""
-    >
+        <div class="attachment-controls">
 
-    <input
-        type="text"
-        id="messageText"
-        placeholder="Select a contact to start chatting..."
-        required
-        autocomplete="off"
-    >
+            <input
+                type="file"
+                id="fileInput"
+                hidden
+            >
 
-    <button type="submit">Send</button>
+            <button type="button" id="attachButton">
+                Attach file
+            </button>
 
-</form>
-
-            <p id="messageStatus"></p>
+            <button type="button" id="uploadButton">
+                Upload
+            </button>
 
         </div>
+
+        <div id="filePreview"></div>
+
+        <!-- MESSAGE INPUT -->
+
+        <form id="messageForm">
+
+            <input
+                type="text"
+                id="messageText"
+                placeholder="Type a message..."
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit" id="sendButton">
+                Send
+            </button>
+
+        </form>
 
     </main>
 
 </div>
 
-<script>
-    const currentUserId = {{ request.session.get("user_id") | tojson }};
 
-    async function loadUsers(search = "") {
-        const receiverSelect = document.getElementById("receiverId");
-        const contactList = document.getElementById("contactList");
+<!-- FLOATING AI BUTTON -->
+
+<button
+    type="button"
+    id="openAIButton"
+    class="ai-floating-button"
+    title="Open ChatSphere AI"
+>
+    🤖
+</button>
+
+
+<!-- FULL-SCREEN AI ASSISTANT -->
+
+<div id="aiWindow" class="ai-window">
+
+    <div class="ai-header">
+
+        <button
+            type="button"
+            id="closeAIButton"
+            class="ai-back-button"
+        >
+            ← Back
+        </button>
+
+        <div class="ai-avatar">AI</div>
+
+        <h2>ChatSphere AI Assistant</h2>
+
+    </div>
+
+    <div id="aiChatBox" class="ai-chat-box">
+
+        <p class="empty-message">
+            Hello! How can I help you today?
+        </p>
+
+    </div>
+
+    <form id="aiForm" class="ai-form">
+
+        <input
+            type="text"
+            id="aiMessage"
+            placeholder="Ask ChatSphere AI..."
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit" id="aiSendButton">
+            Send
+        </button>
+
+    </form>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+<script>
+
+    let currentReceiverId = null;
+    let currentReceiverName = "";
+
+    let selectedFile = null;
+    let aiConversationId = null;
+
+    let messagePolling = null;
+    let searchTimer = null;
+
+
+    // HTML elements
+
+    const contactList = document.getElementById("contactList");
+    const requestList = document.getElementById("requestList");
+    const chatBox = document.getElementById("chatBox");
+
+    const searchUsers = document.getElementById("searchUsers");
+
+    const messageForm = document.getElementById("messageForm");
+    const messageText = document.getElementById("messageText");
+
+    const fileInput = document.getElementById("fileInput");
+    const filePreview = document.getElementById("filePreview");
+
+    const messageStatus = document.getElementById("messageStatus");
+
+
+    // Get error message from API
+
+    async function getErrorMessage(response) {
 
         try {
+            const data = await response.json();
+
+            return data.detail || data.message || "Request failed.";
+
+        } catch {
+            return "Request failed. Please try again.";
+        }
+
+    }
+
+
+    // Load users and contacts
+
+    async function loadUsers() {
+
+        const search = searchUsers.value.trim();
+
+        try {
+
             const response = await fetch(
-                `/users?search=${encodeURIComponent(search)}`
-);
+                "/users?search=" + encodeURIComponent(search)
+            );
 
             if (!response.ok) {
-                contactList.textContent = "Unable to load contacts.";
-                return;
+                throw new Error(await getErrorMessage(response));
             }
 
             const users = await response.json();
 
-            receiverSelect.innerHTML =
-                '<option value="">Select a user</option>';
+            contactList.replaceChildren();
 
-            contactList.innerHTML = "";
+            if (!Array.isArray(users) || users.length === 0) {
 
-            if (users.length === 0) {
-                contactList.textContent = "No contacts available.";
+                contactList.textContent = "No users found.";
                 return;
+
             }
 
             users.forEach(user => {
-                const option = document.createElement("option");
-                option.value = user.user_id;
-                option.textContent = user.full_name;
-                receiverSelect.appendChild(option);
 
-                if (user.status !== "accepted") {
-    const userCard = document.createElement("div");
-    userCard.className = "contact";
+                const item = document.createElement("div");
+                item.className = "contact";
 
-    const userInfo = document.createElement("div");
+                if (
+                    currentReceiverId !== null &&
+                    Number(currentReceiverId) === Number(user.user_id)
+                ) {
+                    item.classList.add("active");
+                }
 
-    const name = document.createElement("strong");
-    name.textContent = user.full_name;
-
-    const email = document.createElement("p");
-    email.textContent = user.email;
-
-    userInfo.appendChild(name);
-    userInfo.appendChild(email);
-
-    const actionButton = document.createElement("button");
-    actionButton.type = "button";
-
-    if (
-        user.status === "pending" &&
-        user.request_direction === "sent"
-    ) {
-        actionButton.textContent = "Request Sent";
-        actionButton.disabled = true;
-
-    } else if (
-        user.status === "pending" &&
-        user.request_direction === "received"
-    ) {
-        actionButton.textContent = "Accept Request";
-
-        actionButton.addEventListener("click", async function () {
-            const response = await fetch(
-                `/accept-request/${user.request_id}`,
-                { method: "POST" }
-            );
-
-            const data = await response.json();
-            alert(data.message || data.detail);
-
-            if (response.ok) {
-                loadUsers(document.getElementById("searchUsers").value);
-            }
-        });
-
-    } else {
-        actionButton.textContent = "Send Request";
-
-        actionButton.addEventListener("click", async function () {
-            const response = await fetch(
-                `/send-request/${user.user_id}`,
-                { method: "POST" }
-            );
-
-            const data = await response.json();
-            alert(data.message || data.detail);
-
-            if (response.ok) {
-                loadUsers(document.getElementById("searchUsers").value);
-            }
-        });
-    }
-
-    userCard.appendChild(userInfo);
-    userCard.appendChild(actionButton);
-    contactList.appendChild(userCard);
-
-    return;
-}
-
-                const contact = document.createElement("button");
-                contact.type = "button";
-                contact.className = "contact";
-
-                const avatar = document.createElement("div");
-                avatar.className = "avatar";
-                avatar.textContent = user.full_name.charAt(0).toUpperCase();
-
-                const name = document.createElement("span");
+                const name = document.createElement("div");
                 name.className = "contact-name";
                 name.textContent = user.full_name;
 
-                contact.appendChild(avatar);
-                contact.appendChild(name);
+                const email = document.createElement("div");
+                email.className = "contact-email";
+                email.textContent = user.email;
 
-                contact.addEventListener("click", async function () {
-    receiverSelect.value = user.user_id;
+                const status = document.createElement("div");
+                status.className = "contact-status";
 
-    document.querySelectorAll(".contact").forEach(item => {
-        item.classList.remove("active");
-    });
+                if (user.status === "accepted") {
 
-    contact.classList.add("active");
+                    status.textContent = "Accepted contact";
 
-    document.getElementById("chatTitle").textContent =
-        user.full_name;
+                    item.addEventListener("click", () => {
+                        openChat(user.user_id, user.full_name);
+                    });
 
-    document.getElementById("headerAvatar").textContent =
-        user.full_name.charAt(0).toUpperCase();
+                } else if (
+                    user.status === "pending" &&
+                    user.request_direction === "sent"
+                ) {
 
-    await loadMessages();
+                    status.textContent = "Chat request sent";
 
-    document.getElementById("messageText").focus();
-});
+                } else if (
+                    user.status === "pending" &&
+                    user.request_direction === "received"
+                ) {
 
-                contactList.appendChild(contact);
+                    status.textContent =
+                        "Incoming request — see Requests";
+
+                } else {
+
+                    status.textContent = "Not connected";
+
+                    const button = document.createElement("button");
+
+                    button.type = "button";
+                    button.textContent = "Send request";
+
+                    button.addEventListener("click", async event => {
+
+                        event.stopPropagation();
+
+                        await sendChatRequest(user.user_id);
+
+                    });
+
+                    item.appendChild(button);
+
+                }
+
+                item.appendChild(name);
+                item.appendChild(email);
+                item.appendChild(status);
+
+                contactList.appendChild(item);
+
             });
 
         } catch (error) {
-            contactList.textContent = "Something went wrong.";
+
+            contactList.textContent = error.message;
+
         }
+
     }
 
-    async function loadMessages() {
-        const receiverId = document.getElementById("receiverId").value;
-        const chatBox = document.getElementById("chatBox");
 
-        if (!receiverId) {
-            chatBox.innerHTML = "<p>Select a person to start chatting.</p>";
+    // Send chat request
+
+    async function sendChatRequest(receiverId) {
+
+        try {
+
+            const response = await fetch(
+                "/send-request/" + receiverId,
+                {
+                    method: "POST"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(await getErrorMessage(response));
+            }
+
+            const data = await response.json();
+
+            alert(data.message || "Chat request sent.");
+
+            await loadUsers();
+            await loadRequests();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+
+    }
+
+
+    // Load incoming chat requests
+
+    async function loadRequests() {
+
+        try {
+
+            const response = await fetch("/received-requests");
+
+            if (!response.ok) {
+                throw new Error(await getErrorMessage(response));
+            }
+
+            const requests = await response.json();
+
+            requestList.replaceChildren();
+
+            if (!Array.isArray(requests) || requests.length === 0) {
+
+                requestList.textContent = "No pending requests.";
+                return;
+
+            }
+
+            requests.forEach(request => {
+
+                const card = document.createElement("div");
+                card.className = "request-card";
+
+                const name = document.createElement("div");
+                name.className = "contact-name";
+                name.textContent = request.sender_name;
+
+                const email = document.createElement("div");
+                email.className = "contact-email";
+                email.textContent = request.sender_email;
+
+                const acceptButton = document.createElement("button");
+                acceptButton.className = "accept-button";
+                acceptButton.textContent = "Accept";
+
+                acceptButton.addEventListener("click", () => {
+                    respondToRequest(request.request_id, "accept");
+                });
+
+                const rejectButton = document.createElement("button");
+                rejectButton.className = "reject-button";
+                rejectButton.textContent = "Reject";
+
+                rejectButton.addEventListener("click", () => {
+                    respondToRequest(request.request_id, "reject");
+                });
+
+                card.appendChild(name);
+                card.appendChild(email);
+                card.appendChild(acceptButton);
+                card.appendChild(rejectButton);
+
+                requestList.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            requestList.textContent = error.message;
+
+        }
+
+    }
+
+
+    // Accept or reject request
+
+    async function respondToRequest(requestId, action) {
+
+        try {
+
+            const response = await fetch(
+                "/" + action + "-request/" + requestId,
+                {
+                    method: "POST"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(await getErrorMessage(response));
+            }
+
+            const data = await response.json();
+
+            alert(data.message || "Request updated.");
+
+            await loadRequests();
+            await loadUsers();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+
+    }
+
+
+    // Open chat full-screen
+
+    function openChat(receiverId, receiverName) {
+
+        currentReceiverId = receiverId;
+        currentReceiverName = receiverName;
+
+        document.body.classList.add("chat-open");
+
+        document.getElementById("chatTitle").textContent =
+            receiverName;
+
+        document.getElementById("headerAvatar").textContent =
+            receiverName.charAt(0).toUpperCase();
+
+        chatBox.replaceChildren();
+
+        messageStatus.textContent = "";
+
+        loadMessages();
+
+        if (messagePolling) {
+            clearInterval(messagePolling);
+        }
+
+        messagePolling = setInterval(loadMessages, 3000);
+
+    }
+
+
+    // Return to contacts
+
+    document.getElementById("backButton").addEventListener(
+        "click",
+        () => {
+
+            document.body.classList.remove("chat-open");
+
+            currentReceiverId = null;
+            currentReceiverName = "";
+
+            if (messagePolling) {
+                clearInterval(messagePolling);
+                messagePolling = null;
+            }
+
+            document.getElementById("chatTitle").textContent =
+                "Select a contact";
+
+            document.getElementById("headerAvatar").textContent = "M";
+
+            chatBox.replaceChildren();
+
+            const empty = document.createElement("p");
+            empty.className = "empty-message";
+            empty.textContent =
+                "Select an accepted contact to start chatting.";
+
+            chatBox.appendChild(empty);
+
+            messageStatus.textContent = "";
+
+        }
+    );
+
+
+    // Load messages
+
+    async function loadMessages() {
+
+        if (currentReceiverId === null) {
             return;
         }
 
         try {
-            const response = await fetch(`/get-messages/${receiverId}`);
+
+            const response = await fetch(
+                "/get-messages/" + currentReceiverId
+            );
 
             if (!response.ok) {
-                chatBox.textContent = "Unable to load messages.";
-                return;
+                throw new Error(await getErrorMessage(response));
             }
 
             const messages = await response.json();
 
-            chatBox.innerHTML = "";
+            chatBox.replaceChildren();
 
-            if (messages.length === 0) {
-                chatBox.textContent = "No messages yet. Say hello!";
+            if (!Array.isArray(messages) || messages.length === 0) {
+
+                const empty = document.createElement("p");
+                empty.className = "empty-message";
+                empty.textContent =
+                    "No messages yet. Start the conversation!";
+
+                chatBox.appendChild(empty);
                 return;
+
             }
 
             messages.forEach(message => {
-                const messageElement = document.createElement("p");
 
-                const senderId = Number(message.sender_id);
+                const messageDiv = document.createElement("div");
 
-                if (senderId === Number(currentUserId)) {
-                    messageElement.className = "sent-message";
-                    messageElement.textContent = message.message_text;
-                } else {
-                    messageElement.className = "received-message";
-                    messageElement.textContent = message.message_text;
+                // The other person's ID is currentReceiverId.
+                // Messages from anyone else are sent by the logged-in user.
+
+                const isSent =
+                    Number(message.sender_id) !==
+                    Number(currentReceiverId);
+
+                messageDiv.className = isSent
+                    ? "message sent-message"
+                    : "message received-message";
+
+                if (message.message_text) {
+
+                    const text = document.createElement("div");
+                    text.textContent = message.message_text;
+
+                    messageDiv.appendChild(text);
+
                 }
 
-                const timeElement = document.createElement("small");
+                if (Array.isArray(message.attachments)) {
 
-                const utcTime = message.created_at.replace(" ", "T") + "Z";
-                const messageDate = new Date(utcTime);
+                    message.attachments.forEach(attachment => {
 
-                const deviceTimeZone =
-                    Intl.DateTimeFormat().resolvedOptions().timeZone;
+                        const link = document.createElement("a");
 
-                timeElement.textContent = messageDate.toLocaleString("en-IN", {
-                    timeZone: deviceTimeZone,
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    hour12: true
-                });
+                        link.className = "attachment-link";
+                        link.href = attachment.download_url;
 
-                messageElement.appendChild(timeElement);
-                chatBox.appendChild(messageElement);
+                        link.textContent =
+                            "📎 " + attachment.file_name;
+
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+
+                        messageDiv.appendChild(link);
+
+                    });
+
+                }
+
+                const footer = document.createElement("div");
+
+                footer.className = "message-footer";
+                footer.textContent = message.created_at || "";
+
+                messageDiv.appendChild(footer);
+
+                chatBox.appendChild(messageDiv);
+
             });
 
             chatBox.scrollTop = chatBox.scrollHeight;
 
         } catch (error) {
-            chatBox.textContent = "Something went wrong.";
+
+            messageStatus.textContent = error.message;
+
         }
+
     }
 
-    document.getElementById("receiverId").addEventListener("change", loadMessages);
 
-    // Refresh messages every 3 seconds
-    setInterval(loadMessages, 3000);
+    // Send text message
+
+    messageForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (currentReceiverId === null) {
+
+            alert("Please select an accepted contact first.");
+            return;
+
+        }
+
+        const text = messageText.value.trim();
+
+        if (!text) {
+            return;
+        }
+
+        const sendButton = document.getElementById("sendButton");
+
+        sendButton.disabled = true;
+
+        try {
+
+            const response = await fetch("/send-message", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    receiver_id: Number(currentReceiverId),
+                    message_text: text
+                })
+
+            });
+
+            if (!response.ok) {
+                throw new Error(await getErrorMessage(response));
+            }
+
+            messageText.value = "";
+
+            messageStatus.textContent = "Message sent.";
+
+            await loadMessages();
+
+        } catch (error) {
+
+            messageStatus.textContent = error.message;
+
+        } finally {
+
+            sendButton.disabled = false;
+
+        }
+
+    });
+
+
+    // Select file
+
+    document.getElementById("attachButton").addEventListener(
+        "click",
+        () => {
+            fileInput.click();
+        }
+    );
+
+
+    fileInput.addEventListener("change", () => {
+
+        selectedFile = fileInput.files[0] || null;
+
+        if (selectedFile) {
+
+            filePreview.textContent =
+                "Selected: " + selectedFile.name;
+
+        } else {
+
+            filePreview.textContent = "";
+
+        }
+
+    });
+
+
+    // Upload file
+
+    document.getElementById("uploadButton").addEventListener(
+        "click",
+        async () => {
+
+            if (currentReceiverId === null) {
+                alert("Please select an accepted contact first.");
+                return;
+            }
+
+            if (!selectedFile) {
+                alert("Please select a file first.");
+                return;
+            }
+
+            if (selectedFile.size > 10 * 1024 * 1024) {
+                alert("File size must not exceed 10 MB.");
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append("receiver_id", currentReceiverId);
+
+            formData.append(
+                "message_text",
+                messageText.value.trim()
+            );
+
+            formData.append("file", selectedFile);
+
+            const uploadButton =
+                document.getElementById("uploadButton");
+
+            uploadButton.disabled = true;
+
+            try {
+
+                const response = await fetch("/upload-file", {
+
+                    method: "POST",
+                    body: formData
+
+                });
+
+                if (!response.ok) {
+                    throw new Error(await getErrorMessage(response));
+                }
+
+                await response.json();
+
+                selectedFile = null;
+                fileInput.value = "";
+                filePreview.textContent = "";
+                messageText.value = "";
+
+                messageStatus.textContent =
+                    "File uploaded successfully.";
+
+                await loadMessages();
+
+            } catch (error) {
+
+                messageStatus.textContent = error.message;
+
+            } finally {
+
+                uploadButton.disabled = false;
+
+            }
+
+        }
+    );
+
+
+    // Open AI assistant
+
+    document.getElementById("openAIButton").addEventListener(
+        "click",
+        () => {
+
+            document.getElementById("aiWindow").classList.add("active");
+
+            document.getElementById("aiMessage").focus();
+
+        }
+    );
+
+
+    // Close AI assistant and return to previous screen
+
+    document.getElementById("closeAIButton").addEventListener(
+        "click",
+        () => {
+
+            document.getElementById("aiWindow").classList.remove("active");
+
+        }
+    );
+
+
+    
+    // Display AI messages
+
+    
+function addAIMessage(message, className) {
+
+    const element = document.createElement("div");
+
+    element.className = "ai-message " + className;
+
+    // Convert Markdown into HTML
+    const formattedHTML = marked.parse(message || "");
+
+    // Sanitize HTML for security
+    element.innerHTML = DOMPurify.sanitize(formattedHTML);
+
+    const aiChatBox = document.getElementById("aiChatBox");
+
+    aiChatBox.appendChild(element);
+
+    aiChatBox.scrollTop = aiChatBox.scrollHeight;
+
+}
+
+
+
+
+    // Send message to AI assistant
+
+    document.getElementById("aiForm").addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            const input = document.getElementById("aiMessage");
+            const message = input.value.trim();
+
+            if (!message) {
+                return;
+            }
+
+            const aiSendButton =
+                document.getElementById("aiSendButton");
+
+            addAIMessage(message, "ai-user-message");
+
+            input.value = "";
+            aiSendButton.disabled = true;
+
+            try {
+
+                const response = await fetch("/api/ai/chat", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: message,
+                        conversation_id: aiConversationId || null
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(await getErrorMessage(response));
+                }
+
+                
+const data = await response.json();
+
+// Debug the actual backend response
+console.log("ChatSphere AI API response:", data);
+
+// Check the response
+if (!data || typeof data !== "object") {
+    throw new Error(
+        "AI returned an invalid response: " +
+        JSON.stringify(data)
+    );
+}
+
+if (!data.answer) {
+    throw new Error(
+        "AI response is missing the answer field. Received: " +
+        JSON.stringify(data)
+    );
+}
+
+
+                if (
+                    data.conversation_id !== null &&
+                    data.conversation_id !== undefined
+                ) {
+                    aiConversationId = data.conversation_id;
+                }
+
+                addAIMessage(
+                    data.answer,
+                    "ai-assistant-message"
+                );
+
+            } catch (error) {
+
+                console.error("AI chat error:", error);
+
+                addAIMessage(
+                    "Error: " + error.message,
+                    "ai-assistant-message"
+                );
+
+            } finally {
+
+                aiSendButton.disabled = false;
+
+            }
+
+        }
+    );
+
+
+    // Initial loading when page opens
 
     loadUsers();
+    loadRequests();
 
-document.getElementById("searchUsers").addEventListener("input", function () {
-    loadUsers(this.value);
-});
 </script>
-
-<!-- AI Assistant Floating Button -->
-<button id="aiAssistantButton" type="button" title="Chat with AI">
-    ✨
-</button>
-
-<!-- AI Assistant Chat Window -->
-<div id="aiAssistantWindow">
-
-    <div class="ai-header">
-        <h3>✨ ChatSphere AI</h3>
-        <button id="aiCloseButton" type="button">&times;</button>
-    </div>
-
-    <div class="ai-toolbar">
-        <button id="aiNewChat" type="button">+ New Chat</button>
-    </div>
-
-    <div id="aiMessages">
-        <div class="ai-message ai-bot-message">
-            Hello! 👋 I'm your AI assistant. Ask me anything!
-        </div>
-    </div>
-
-    <form id="aiInputForm" class="ai-input-area">
-        <input
-            type="text"
-            id="aiMessageInput"
-            placeholder="Ask me anything..."
-            autocomplete="off"
-            required
-        >
-
-        <button id="aiSendButton" type="submit">Send</button>
-    </form>
-
-</div>
-
-<script src="/static/script.js"></script>
-<script src="/static/ai-assistant.js"></script>
 
 </body>
 </html>

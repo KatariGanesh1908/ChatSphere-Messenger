@@ -1,6 +1,7 @@
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.exc import SQLAlchemyError
 
 # Database location
 DATABASE_URL = "sqlite:///./messenger.db"

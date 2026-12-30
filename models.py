@@ -22,15 +22,56 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+
 class Message(Base):
     __tablename__ = "messages"
 
     message_id = Column(Integer, primary_key=True, index=True)
-    sender_id = Column(Integer, ForeignKey("users.user_id"), nullable=False)
-    receiver_id = Column(Integer, ForeignKey("users.user_id"), nullable=False)
-    message_text = Column(String(1000), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    
+
+    sender_id = Column(
+        Integer,
+        ForeignKey("users.user_id"),
+        nullable=False
+    )
+
+    receiver_id = Column(
+        Integer,
+        ForeignKey("users.user_id"),
+        nullable=False
+    )
+
+    message_text = Column(String(1000), nullable=False, default="")
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )
+
+
+class MessageAttachment(Base):
+    __tablename__ = "message_attachments"
+
+    attachment_id = Column(Integer, primary_key=True, index=True)
+
+    message_id = Column(
+        Integer,
+        ForeignKey("messages.message_id"),
+        nullable=False
+    )
+
+    file_name = Column(String(255), nullable=False)
+
+    file_path = Column(String(500), nullable=False)
+
+    file_type = Column(String(100), nullable=False)
+
+    file_size = Column(Integer, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )
+
     
 
 class ChatRequest(Base):
