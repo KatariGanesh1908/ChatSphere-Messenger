@@ -7,3 +7,9 @@ __pycache__/
 *.sqlite3
 .idea/
 .vscode/
+
+# Application logs
+logs/
+
+# User uploaded files
+uploads/
