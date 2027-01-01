@@ -19,6 +19,9 @@ from fastapi import (
     File,
     Form
 )
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
 from fastapi.responses import (
     RedirectResponse,
@@ -32,7 +35,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from sqlalchemy.orm import Session
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 
 from models import (
     User,
@@ -68,16 +71,34 @@ tavily_client = TavilyClient(
     api_key=os.getenv("TAVILY_API_KEY")
 )
 app = FastAPI(title="Messenger Application")
+
+# Rate limiting configuration
+limiter = Limiter(key_func=get_remote_address)
+
+app.state.limiter = limiter
+
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler
+)
+
 logger.info("ChatSphere Messenger backend started successfully")
 
 # Session configuration
+SESSION_SECRET = os.getenv("SESSION_SECRET")
+
+if not SESSION_SECRET:
+    raise RuntimeError(
+        "SESSION_SECRET is missing from the environment."
+    )
+
 app.add_middleware(
     SessionMiddleware,
-    secret_key="change-this-to-a-long-random-secret-key-123456",
+    secret_key=SESSION_SECRET,
     session_cookie="messenger_session",
     max_age=3600,
     same_site="lax",
-    https_only=False
+    https_only=False  # Local development only
 )
 # =========================
 # FILE UPLOAD CONFIGURATION
@@ -210,29 +231,54 @@ def chat_page(request: Request):
 # =========================
 # SIGN UP REQUEST MODEL
 # =========================
-
 class SignupRequest(BaseModel):
     full_name: str
     email: EmailStr
     phone: str = ""
     password: str
 
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        if len(value) < 12:
+            raise ValueError(
+                "Password must contain at least 12 characters."
+            )
 
-# =========================
-# SIGN IN REQUEST MODEL
-# =========================
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError(
+                "Password must not exceed 72 bytes."
+            )
+
+        return value
+
 
 class SigninRequest(BaseModel):
     email: EmailStr
     password: str
 
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError(
+                "Password must not exceed 72 bytes."
+            )
+
+        return value
 class OTPVerificationRequest(BaseModel):
     email: EmailStr
     otp: str
 
+
+class ResendOTPRequest(BaseModel):
+    email: EmailStr
+
+
 class MessageRequest(BaseModel):
     receiver_id: int
     message_text: str
+
 # =========================
 # SIGN UP API
 # =========================
@@ -242,61 +288,145 @@ class MessageRequest(BaseModel):
 def signup(data: SignupRequest, db: Session = Depends(get_db)):
 
     email = str(data.email).strip().lower()
-    logger.info(f"Signup request received for email: {email}")
+    current_time = datetime.utcnow()
+
+    logger.info("Signup request received for email: %s", email)
 
     existing_user = db.query(User).filter(
         User.email == email
     ).first()
 
     if existing_user and existing_user.is_verified:
-        logger.warning(f"Signup failed: account already exists for {email}")
         raise HTTPException(
             status_code=400,
             detail="Account already exists. Please sign in."
         )
 
+    # 1. Enforce OTP lockout BEFORE allowing another OTP request
+    if existing_user and existing_user.otp_locked_until:
+
+        if current_time < existing_user.otp_locked_until:
+            remaining = int(
+                (
+                    existing_user.otp_locked_until - current_time
+                ).total_seconds()
+            ) + 1
+
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many incorrect OTP attempts. Try again in {remaining} seconds."
+            )
+
+        # Lockout has expired
+        existing_user.otp_locked_until = None
+        existing_user.otp_attempts = 0
+
+    # 2. Enforce 60-second resend cooldown
+    if (
+        existing_user
+        and existing_user.otp_last_sent_at
+        and current_time < (
+            existing_user.otp_last_sent_at + timedelta(seconds=60)
+        )
+    ):
+        remaining = int(
+            (
+                existing_user.otp_last_sent_at
+                + timedelta(seconds=60)
+                - current_time
+            ).total_seconds()
+        ) + 1
+
+        raise HTTPException(
+            status_code=429,
+            detail=f"Please wait {remaining} seconds before requesting another OTP."
+        )
+
+    # 3. Generate and hash OTP
     otp = generate_otp()
 
     try:
-        send_otp(email, otp)
+        otp_hash_value = hash_otp(otp)
+        password_hash_value = hash_password(data.password)
+
+        if existing_user:
+            existing_user.full_name = data.full_name
+            existing_user.phone = data.phone
+            existing_user.password_hash = password_hash_value
+            existing_user.otp_hash = otp_hash_value
+            existing_user.otp_expires_at = (
+                current_time + timedelta(minutes=5)
+            )
+            existing_user.otp_attempts = 0
+            existing_user.otp_last_sent_at = current_time
+            existing_user.otp_locked_until = None
+            existing_user.is_verified = False
+
+            new_user = existing_user
+
+        else:
+            new_user = User(
+                full_name=data.full_name,
+                email=email,
+                phone=data.phone,
+                password_hash=password_hash_value,
+                is_verified=False,
+                otp_hash=otp_hash_value,
+                otp_expires_at=(
+                    current_time + timedelta(minutes=5)
+                ),
+                otp_attempts=0,
+                otp_last_sent_at=current_time,
+                otp_locked_until=None
+            )
+
+            db.add(new_user)
+
+        # 4. Save pending account before sending email
+        db.commit()
+        db.refresh(new_user)
+
     except Exception:
-        logger.exception(f"Failed to send signup OTP to {email}")
+        db.rollback()
+        logger.exception("Signup database operation failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to process signup. Please try again."
+        )
+
+    # 5. Send OTP after database commit
+    try:
+        send_otp(email, otp)
+
+    except Exception:
+        logger.exception("Failed to send signup OTP")
+
+        new_user.otp_hash = None
+        new_user.otp_expires_at = None
+        new_user.otp_last_sent_at = None
+        new_user.otp_attempts = 0
+
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            logger.exception("Failed to invalidate undelivered OTP")
+
         raise HTTPException(
             status_code=500,
             detail="Unable to send OTP. Please try again."
         )
 
-    if existing_user:
-        existing_user.full_name = data.full_name
-        existing_user.phone = data.phone
-        existing_user.password_hash = hash_password(data.password)
-        existing_user.otp_hash = hash_otp(otp)
-        existing_user.otp_expires_at = datetime.utcnow() + timedelta(minutes=5)
-        existing_user.is_verified = False
-        new_user = existing_user
-
-    else:
-        new_user = User(
-            full_name=data.full_name,
-            email=email,
-            phone=data.phone,
-            password_hash=hash_password(data.password),
-            otp_hash=hash_otp(otp),
-            otp_expires_at=datetime.utcnow() + timedelta(minutes=5),
-            is_verified=False
-        )
-
-        db.add(new_user)
-
-    db.commit()
-    db.refresh(new_user)
-    
-    logger.info(f"OTP sent successfully for signup: {email}")
+    logger.info("Signup OTP sent successfully")
 
     return {
         "message": "OTP sent successfully. Please verify your email.",
         "email": email
     }
+
+    
+
 
 # =========================
 # OTP VERIFICATION API
@@ -309,6 +439,131 @@ def verify_email_otp(
 ):
 
     email = str(data.email).strip().lower()
+    otp = data.otp.strip()
+    if len(otp) != 6 or not otp.isdigit():
+        raise HTTPException(
+        status_code=400,
+        detail="OTP must contain exactly 6 digits."
+    )
+
+    current_time = datetime.utcnow()
+
+    user = db.query(User).filter(
+        User.email == email
+    ).first()
+
+    if not user:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Account not found. Please register first."
+        )
+
+    if user.is_verified:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Email is already verified."
+        )
+
+    # Check temporary lockout
+    if user.otp_locked_until:
+
+        if current_time < user.otp_locked_until:
+
+            remaining = int(
+                (
+                    user.otp_locked_until - current_time
+                ).total_seconds()
+            ) + 1
+
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many incorrect attempts. Try again in {remaining} seconds."
+            )
+
+        # Lockout expired
+        user.otp_locked_until = None
+        user.otp_attempts = 0
+        db.commit()
+
+    if not user.otp_hash or not user.otp_expires_at:
+
+        raise HTTPException(
+            status_code=400,
+            detail="No active OTP found. Please request a new OTP."
+        )
+
+    # Check OTP expiry
+    if current_time >= user.otp_expires_at:
+        user.otp_hash = None
+        user.otp_expires_at = None
+        user.otp_attempts = 0
+
+        db.commit()
+
+        raise HTTPException(
+            status_code=400,
+            detail="OTP has expired. Please request a new OTP."
+        )
+
+    # Verify OTP
+    if not verify_otp(otp, user.otp_hash):
+
+        user.otp_attempts += 1
+
+        if user.otp_attempts >= 5:
+
+            user.otp_locked_until = (
+                current_time + timedelta(minutes=10)
+            )
+
+            db.commit()
+
+            raise HTTPException(
+                status_code=429,
+                detail="Too many incorrect attempts. Verification locked for 10 minutes."
+            )
+
+        remaining_attempts = 5 - user.otp_attempts
+
+        db.commit()
+
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid OTP. {remaining_attempts} attempts remaining."
+        )
+
+    # Successful verification
+    user.is_verified = True
+
+    # Invalidate OTP
+    user.otp_hash = None
+    user.otp_expires_at = None
+    user.otp_attempts = 0
+    user.otp_last_sent_at = None
+    user.otp_locked_until = None
+
+    db.commit()
+
+    logger.info("Email verification successful")
+
+    return {
+        "message": "Email verified successfully! You can now sign in."
+    }
+
+# =========================
+# RESEND OTP API
+# =========================
+
+@app.post("/resend-otp")
+def resend_otp(
+    data: ResendOTPRequest,
+    db: Session = Depends(get_db)
+):
+
+    email = str(data.email).strip().lower()
+    current_time = datetime.utcnow()
 
     user = db.query(User).filter(
         User.email == email
@@ -323,44 +578,95 @@ def verify_email_otp(
     if user.is_verified:
         raise HTTPException(
             status_code=400,
-            detail="Email is already verified."
+            detail="Email is already verified. Please sign in."
         )
 
-    if not user.otp_hash or not user.otp_expires_at:
-        raise HTTPException(
-            status_code=400,
-            detail="No OTP found. Please register again."
+    # 1. Check temporary OTP lockout
+    if user.otp_locked_until:
+
+        if current_time < user.otp_locked_until:
+            remaining = int(
+                (
+                    user.otp_locked_until - current_time
+                ).total_seconds()
+            ) + 1
+
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many incorrect attempts. Try again in {remaining} seconds."
+            )
+
+        # Lockout expired
+        user.otp_locked_until = None
+        user.otp_attempts = 0
+
+    # 2. Check resend cooldown
+    if user.otp_last_sent_at:
+
+        cooldown_end = (
+            user.otp_last_sent_at + timedelta(seconds=60)
         )
 
-    if datetime.utcnow() > user.otp_expires_at:
-        user.otp_hash = None
-        user.otp_expires_at = None
+        if current_time < cooldown_end:
+            remaining = int(
+                (cooldown_end - current_time).total_seconds()
+            ) + 1
+
+            raise HTTPException(
+                status_code=429,
+                detail=f"Please wait {remaining} seconds before requesting another OTP."
+            )
+
+    # 3. Generate new OTP
+    otp = generate_otp()
+
+    try:
+        user.otp_hash = hash_otp(otp)
+        user.otp_expires_at = (
+            current_time + timedelta(minutes=5)
+        )
+        user.otp_attempts = 0
+        user.otp_last_sent_at = current_time
+
         db.commit()
 
+    except Exception:
+        db.rollback()
+        logger.exception("Failed to prepare OTP resend")
+
         raise HTTPException(
-            status_code=400,
-            detail="OTP has expired. Please register again."
+            status_code=500,
+            detail="Unable to process OTP request. Please try again."
         )
 
-    if not verify_otp(data.otp, user.otp_hash):
+    # 4. Send email
+    try:
+        send_otp(email, otp)
+
+    except Exception:
+        logger.exception("Failed to send resent OTP")
+
+        user.otp_hash = None
+        user.otp_expires_at = None
+        user.otp_last_sent_at = None
+        user.otp_attempts = 0
+
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            logger.exception("Failed to invalidate undelivered resent OTP")
+
         raise HTTPException(
-            status_code=400,
-            detail="Invalid OTP. Please try again."
+            status_code=500,
+            detail="Unable to send OTP. Please try again."
         )
 
-    # Activate the account
-    user.is_verified = True
-
-    # Clear OTP so it cannot be reused
-    user.otp_hash = None
-    user.otp_expires_at = None
-
-    db.commit()
+    logger.info("OTP resent successfully")
 
     return {
-        "message": "Email verified successfully! You can now sign in."
+        "message": "A new OTP has been sent to your email."
     }
-
 
 
 # =========================
@@ -368,6 +674,7 @@ def verify_email_otp(
 # =========================
 
 @app.post("/signin")
+@limiter.limit("5/minute")
 def signin(
     data: SigninRequest,
     request: Request,
@@ -375,7 +682,7 @@ def signin(
 ):
 
     email = str(data.email).strip().lower()
-    logger.info(f"Login attempt received for email: {email}")
+    logger.info("Login attempt received for email: %s", email)
     user = db.query(User).filter(
         User.email == email
     ).first()
@@ -384,13 +691,13 @@ def signin(
         data.password,
         user.password_hash
     ):
-        logger.warning(f"Login failed: invalid credentials for {email}")
+        logger.warning("Login failed: invalid credentials for %s", email)
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password."
         )
     if not user.is_verified:
-        logger.warning(f"Login blocked: email not verified for {email}")
+        logger.warning("Login blocked: email not verified for %s", email)
         raise HTTPException(
             status_code=403,
             detail="Please verify your email before signing in."
@@ -403,7 +710,7 @@ def signin(
     request.session["user_id"] = user.user_id
     request.session["full_name"] = user.full_name
     
-    logger.info(f"User login successful: {email}")
+    logger.info("User login successful: %s", email)
 
     return {
         "message": "Login successful!",

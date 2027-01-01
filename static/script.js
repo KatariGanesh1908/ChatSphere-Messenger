@@ -1,3 +1,4 @@
+﻿
 
 // ===============================
 // SIGN UP FORM
@@ -5,6 +6,41 @@
 
 const signupForm = document.getElementById("signupForm");
 const otpForm = document.getElementById("otpForm");
+
+const resendOtpBtn = document.getElementById("resendOtpBtn");
+const resendMessage = document.getElementById("resendMessage");
+
+let resendTimer = null;
+
+function startResendCountdown(seconds) {
+    if (!resendOtpBtn) return;
+
+    if (resendTimer) {
+        clearInterval(resendTimer);
+    }
+
+    let remaining = seconds;
+
+    resendOtpBtn.disabled = true;
+    resendOtpBtn.textContent = `Resend OTP in ${remaining} seconds`;
+
+    resendTimer = setInterval(function () {
+        remaining--;
+
+        if (remaining <= 0) {
+            clearInterval(resendTimer);
+            resendTimer = null;
+
+            resendOtpBtn.disabled = false;
+            resendOtpBtn.textContent = "Resend OTP";
+            return;
+        }
+
+        resendOtpBtn.textContent =
+            `Resend OTP in ${remaining} seconds`;
+
+    }, 1000);
+}
 
 if (signupForm) {
     signupForm.addEventListener("submit", async function (event) {
@@ -33,7 +69,6 @@ if (signupForm) {
             message.textContent = result.message || result.detail;
 
             if (response.ok) {
-
                 document.getElementById("otpEmail").value =
                     userData.email;
 
@@ -43,11 +78,18 @@ if (signupForm) {
                 message.textContent =
                     "OTP sent! Please check your email.";
 
+                message.style.color = "green";
+
+                startResendCountdown(60);
+            } else {
+                message.style.color = "red";
             }
 
         } catch (error) {
             message.textContent =
                 "Something went wrong. Please try again.";
+
+            message.style.color = "red";
         }
     });
 }
@@ -62,7 +104,15 @@ if (otpForm) {
         event.preventDefault();
 
         const email = document.getElementById("otpEmail").value;
-        const otp = document.getElementById("otp").value;
+        const otp = document.getElementById("otp").value.trim();
+        const message = document.getElementById("message");
+
+    if (!/^\d{6}$/.test(otp)) {
+            message.textContent =
+                "Please enter a valid 6-digit OTP.";
+            message.style.color = "red";
+            return;
+        }
 
         const message = document.getElementById("message");
 
@@ -84,8 +134,12 @@ if (otpForm) {
                 result.message || result.detail;
 
             if (response.ok) {
-
                 message.style.color = "green";
+
+                if (resendTimer) {
+                    clearInterval(resendTimer);
+                    resendTimer = null;
+                }
 
                 otpForm.style.display = "none";
 
@@ -102,6 +156,78 @@ if (otpForm) {
                 "Something went wrong. Please try again.";
 
             message.style.color = "red";
+        }
+    });
+}
+
+
+// ===============================
+// RESEND OTP
+// ===============================
+
+if (resendOtpBtn) {
+    resendOtpBtn.addEventListener("click", async function () {
+
+        const email = document.getElementById("otpEmail").value;
+        const message = document.getElementById("message");
+
+        resendOtpBtn.disabled = true;
+        resendOtpBtn.textContent = "Sending OTP...";
+
+        try {
+            const response = await fetch("/resend-otp", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email
+                })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                document.getElementById("otp").value = "";
+
+                message.textContent =
+                    result.message || "A new OTP has been sent.";
+
+                message.style.color = "green";
+
+                if (resendMessage) {
+                    resendMessage.textContent =
+                        "A new OTP has been sent to your email.";
+                }
+
+                startResendCountdown(60);
+
+            } else {
+                message.textContent =
+                    result.detail || "Unable to resend OTP.";
+
+                message.style.color = "red";
+
+                // If the backend reports a remaining cooldown,
+                // use that value for the countdown.
+                const match = (result.detail || "").match(/(\d+)\s+seconds/i);
+
+                if (match) {
+                    startResendCountdown(parseInt(match[1], 10));
+                } else {
+                    resendOtpBtn.disabled = false;
+                    resendOtpBtn.textContent = "Resend OTP";
+                }
+            }
+
+        } catch (error) {
+            message.textContent =
+                "Something went wrong. Please try again.";
+
+            message.style.color = "red";
+
+            resendOtpBtn.disabled = false;
+            resendOtpBtn.textContent = "Resend OTP";
         }
     });
 }

@@ -16,8 +16,17 @@ class User(Base):
 
     # Email verification fields
     is_verified = Column(Boolean, default=False, nullable=False)
+
     otp_hash = Column(String(255), nullable=True)
+
     otp_expires_at = Column(DateTime(timezone=True), nullable=True)
+
+    # OTP security fields
+    otp_attempts = Column(Integer, default=0, nullable=False)
+
+    otp_last_sent_at = Column(DateTime(timezone=True), nullable=True)
+
+    otp_locked_until = Column(DateTime(timezone=True), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 

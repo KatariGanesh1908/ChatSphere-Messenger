@@ -1,15 +1,12 @@
-
 from database import engine, Base
-from models import User
+import models
 
-# Create all database tables
-Base.metadata.create_all(bind=engine)
 
-print("Database tables created successfully!")
+def create_tables():
+    """Create database tables that do not already exist."""
+    Base.metadata.create_all(bind=engine)
+    print("ChatSphere database tables created successfully!")
 
-from database import engine, Base
-from models import User, Message
 
-Base.metadata.create_all(bind=engine)
-
-print("Database tables created successfully!")
+if __name__ == "__main__":
+    create_tables()

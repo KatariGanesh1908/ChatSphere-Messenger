@@ -18,32 +18,12 @@ def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
 
-# Generate an 8-character OTP
+# Generate a 6-digit numeric OTP
 def generate_otp():
-    uppercase = secrets.choice(string.ascii_uppercase)
-    number = secrets.choice(string.digits)
-    special = secrets.choice("@#$%&*!")
-
-    all_characters = (
-        string.ascii_letters +
-        string.digits +
-        "@#$%&*! "
-    ).replace(" ", "")
-
-    remaining = [
-        secrets.choice(all_characters)
-        for _ in range(5)
-    ]
-
-    otp_characters = [
-        uppercase,
-        number,
-        special
-    ] + remaining
-
-    secrets.SystemRandom().shuffle(otp_characters)
-
-    return "".join(otp_characters)
+    return "".join(
+        secrets.choice(string.digits)
+        for _ in range(6)
+    )
 
 
 # Hash OTP
